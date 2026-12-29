@@ -160,7 +160,7 @@ private fun AppScreen(context:Context){
                         if(item.options.isNotEmpty()) item.options.forEach{option->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=responses[i]==option,onClick={responses=responses+(i to option)});Text(option)}}
                         else OutlinedTextField(value=responses[i]?: "",onValueChange={responses=responses+(i to it)},label={Text("Η απάντησή σου")},modifier=Modifier.fillMaxWidth())
                     }}}
-                    item{Button(onClick={finished=true},Modifier.fillMaxWidth()){Text("Ολοκλήρωση τεστ")}}
+                    item{Button(onClick={finished=true},modifier=Modifier.fillMaxWidth()){Text("Ολοκλήρωση τεστ")}}
                 }
                 finished -> {
                     val wrong=test.indices.filter{!responses[it].orEmpty().trim().equals(test[it].answer,true)}
@@ -170,7 +170,7 @@ private fun AppScreen(context:Context){
                         item{Text("Σωστές: "+(test.size-wrong.size)+"   Λανθασμένες: "+wrong.size)}
                         item{Text("Κεφάλαια για εξάσκηση: "+(wrong.map{chapters[test[it].chapter-1]}.distinct().joinToString(", ").ifBlank{"Κανένα"}))}
                         items(test.indices.toList()){i->val item=test[i];Card{Column(Modifier.padding(12.dp)){Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.Bold);Text("Η απάντησή σου: "+responses[i].orEmpty());Text("Σωστή απάντηση: "+item.answer,color=MaterialTheme.colorScheme.primary);Text("Λύση: "+item.explanation)}}}
-                        item{Button(onClick={printA4(context,student,test,false)},Modifier.fillMaxWidth()){Text("Εκτύπωση τεστ Α4")};Button(onClick={printA4(context,student,test,true)},Modifier.fillMaxWidth()){Text("Εκτύπωση απαντήσεων και λύσεων")};OutlinedButton(onClick={started=false;finished=false;test=emptyList();responses=emptyMap()},Modifier.fillMaxWidth()){Text("Νέο τεστ")}}
+                        item{Button(onClick={printA4(context,student,test,false)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση τεστ Α4")};Button(onClick={printA4(context,student,test,true)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση απαντήσεων και λύσεων")};OutlinedButton(onClick={started=false;finished=false;test=emptyList();responses=emptyMap()},modifier=Modifier.fillMaxWidth()){Text("Νέο τεστ")}}
                     }
                 }
                 else -> Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
