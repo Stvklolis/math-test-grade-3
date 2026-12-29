@@ -98,7 +98,7 @@ private fun questionBank(ch:Int):List<Question>{
             nums.forEach { n -> val hundreds=(n/100)%10; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n.toString()+"?",(hundreds*100).toString(),"Το ψηφίο των εκατοντάδων είναι "+hundreds.toString()+" και η αξία του είναι "+(hundreds*100).toString()+".") }
             q("Στον αριθμό 583, ποιο ψηφίο βρίσκεται στις δεκάδες;","8","Το 8 αντιστοιχεί σε 8 δεκάδες.","Πολλαπλής επιλογής",listOf("5","8","3","0"))
         }
-        2,15 -> repeat(12){i-> val a=135+i*17; val b=24+i*9; val sub=ch==8; q(if(sub)"Υπολόγισε: "+(a+b).toString()+" − "+b.toString()+" = …" else "Υπολόγισε: "+a.toString()+" + "+b.toString()+" = …",if(sub)a.toString() else (a+b).toString(),if(sub)(a+b).toString()+" − "+b.toString()+" = "+a.toString()+"." else a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πράξη")}
+        2,15 -> repeat(12){i-> val a=135+i*17; val b=24+i*9; val sub=ch==15 && i%2==1; q(if(sub)"Υπολόγισε: "+(a+b).toString()+" − "+b.toString()+" = …" else "Υπολόγισε: "+a.toString()+" + "+b.toString()+" = …",if(sub)a.toString() else (a+b).toString(),if(sub)(a+b).toString()+" − "+b.toString()+" = "+a.toString()+"." else a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πράξη")}
         3,16 -> {
             val data=listOf(Triple("Πόσες πλευρές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει 3 πλευρές."),Triple("Πόσες γωνίες έχει ένα ορθογώνιο?","4","Το ορθογώνιο έχει 4 γωνίες."),Triple("Ποιο στερεό έχει 6 τετράγωνες έδρες?","Κύβος","Ο κύβος έχει 6 ίσες τετράγωνες έδρες."),Triple("Πώς λέγεται η γωνία των 90 μοιρών?","Ορθή γωνία","Η γωνία των 90 μοιρών είναι ορθή."),Triple("Ποιο όργανο σχεδιάζει κύκλους?","Διαβήτης","Χρησιμοποιούμε διαβήτη."))
             data.forEach{q(it.first,it.second,it.third)}
@@ -199,7 +199,7 @@ private fun AppScreen(context:Context){
                 else -> Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     Text("Επίλεξε κεφάλαια",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                     Text("Διαθέσιμες ερωτήσεις: "+maximum,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
-                    chapters.forEachIndexed{i,name->Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=(i+1) in selected,onCheckedChange={v->selected=if(v)selected+(i+1) else selected-(i+1)});Text((i+1).toString()+". "+name,Modifier.weight(1f));Text("12",color=Color.Gray)}}
+                    chapters.forEachIndexed{i,name->Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=(i+1) in selected,onCheckedChange={v->selected=if(v)selected+(i+1) else selected-(i+1)});Text((i+1).toString()+". "+name,Modifier.weight(1f));Text(questionBank(i+1).size.toString(),color=Color.Gray)}}
                     OutlinedTextField(value=student,onValueChange={student=it},label={Text("Όνομα παιδιού (υποχρεωτικό)")},modifier=Modifier.fillMaxWidth(),singleLine=true)
                     OutlinedTextField(value=countText,onValueChange={countText=it.filter{c->c.isDigit()}},label={Text("Πλήθος ερωτήσεων")},modifier=Modifier.fillMaxWidth(),singleLine=true)
                     Text("Μέγιστο: "+maximum)
