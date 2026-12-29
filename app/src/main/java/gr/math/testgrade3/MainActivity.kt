@@ -134,6 +134,9 @@ private fun questionBank(ch:Int):List<Question>{
         50 -> listOf(Triple("Πόσα τετραγωνάκια έχει ένα ορθογώνιο με 3 σειρές και 4 στήλες?","12","3 × 4 = 12 τετραγωνάκια."),Triple("Πώς υπολογίζουμε το εμβαδόν ορθογωνίου?","Μήκος × πλάτος","Πολλαπλασιάζουμε το μήκος με το πλάτος.")).forEach{q(it.first,it.second,it.third)}
         else -> repeat(12){i->val a=20+i*3;val b=4+i%6;q("Η Μαρία έχει "+a+" αυτοκόλλητα και παίρνει ακόμη "+b+". Πόσα έχει συνολικά?",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πρόβλημα")}
     }
+    val uniqueInitial=list.distinctBy{it.prompt}
+    list.clear()
+    list.addAll(uniqueInitial)
     while(list.size<12){
         val n=list.size+1
         when(ch){
@@ -151,7 +154,7 @@ private fun questionBank(ch:Int):List<Question>{
             else -> { val a=20+n*3; val b=4+n%6; q("Υπολόγισε: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".") }
         }
     }
-    return list.distinctBy{it.prompt}.take(12)
+    return list.take(12)
 }
 
 class MainActivity:ComponentActivity(){
