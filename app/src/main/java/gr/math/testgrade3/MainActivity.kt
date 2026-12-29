@@ -193,16 +193,54 @@ private fun printA4(context:Context,student:String,questions:List<Question>,solu
     manager.print(if(solutions)"Λύσεις - "+student else "Τεστ - "+student,NativePdfAdapter(student,questions,solutions),PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins(36,36,36,36)).build())
 }
 private class NativePdfAdapter(private val student:String,private val questions:List<Question>,private val solutions:Boolean):PrintDocumentAdapter(){
-    override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:Bundle?){callback.onLayoutFinished(PrintDocumentInfo.Builder("MathTest.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(1).build(),true)}
+    private val questionsPerPage = 3
+    private val pageCount = ((questions.size + questionsPerPage - 1) / questionsPerPage).coerceAtLeast(1)
+
+    override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes?,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:Bundle?){
+        callback.onLayoutFinished(PrintDocumentInfo.Builder("MathTest.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(pageCount).build(),true)
+    }
+
     override fun onWrite(pages:Array<out PageRange>,destination:ParcelFileDescriptor,cancellationSignal:CancellationSignal,callback:WriteResultCallback){
-        val pdf=PdfDocument();val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,1).create());val canvas=page.canvas
-        val normal=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f;color=android.graphics.Color.BLACK}
-        val heading=Paint(normal).apply{typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);textSize=15f}
-        var y=48f
-        fun draw(text:String,bold:Boolean=false){val p=if(bold)heading else normal;val max=85;var s=text;while(s.length>max){canvas.drawText(s.take(max),42f,y,p);s=s.drop(max);y+=17f};canvas.drawText(s,42f,y,p);y+=21f}
-        draw(if(solutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true);draw("Όνομα παιδιού: "+student);draw("Ημερομηνία: ____ / ____ / ______");y+=8f
-        questions.forEachIndexed{i,q->if(y<770f){draw((i+1).toString()+". "+q.prompt,true);if(solutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}else{draw("Απάντηση: ______________________________________________");y+=10f}}}
-        pdf.finishPage(page)
-        try{pdf.writeTo(java.io.FileOutputStream(destination.fileDescriptor));callback.onWriteFinished(arrayOf(PageRange(0,0)))}catch(e:Exception){callback.onWriteFailed(e.message)}finally{pdf.close()}
+        val pdf=PdfDocument()
+        try {
+            val normal=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f;color=android.graphics.Color.BLACK}
+            val heading=Paint(normal).apply{typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);textSize=15f}
+            val selectedPages = pages.flatMap { range -> (range.start..range.end).toList() }.filter { it in 0 until pageCount }
+            for(pageIndex in selectedPages){
+                if(cancellationSignal.isCanceled){callback.onWriteCancelled();return}
+                val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,pageIndex+1).create())
+                val canvas=page.canvas
+                var y=48f
+                fun draw(text:String,bold:Boolean=false){
+                    val paint=if(bold)heading else normal
+                    var remaining=text
+                    val max=78
+                    while(remaining.length>max){canvas.drawText(remaining.take(max),42f,y,paint);remaining=remaining.drop(max);y+=17f}
+                    canvas.drawText(remaining,42f,y,paint);y+=20f
+                }
+                draw(if(solutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true)
+                draw("Όνομα παιδιού: "+student)
+                draw("Ημερομηνία: ____ / ____ / ______")
+                y+=12f
+                val from=pageIndex*questionsPerPage
+                val to=minOf(from+questionsPerPage,questions.size)
+                for(i in from until to){
+                    val q=questions[i]
+                    draw((i+1).toString()+". "+q.prompt,true)
+                    if(solutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}
+                    else {draw("Απάντηση: __________________________________________________");y+=14f}
+                    y+=8f
+                }
+                val footer=Paint(normal).apply{textSize=9f}
+                canvas.drawText("Σελίδα "+(pageIndex+1)+" από "+pageCount,480f,815f,footer)
+                pdf.finishPage(page)
+            }
+            pdf.writeTo(java.io.FileOutputStream(destination.fileDescriptor))
+            callback.onWriteFinished(selectedPages.map{PageRange(it,it)}.toTypedArray())
+        } catch(e:Exception) {
+            callback.onWriteFailed(e.message)
+        } finally {
+            pdf.close()
+        }
     }
 }
