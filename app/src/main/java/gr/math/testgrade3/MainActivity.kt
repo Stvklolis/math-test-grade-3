@@ -95,44 +95,44 @@ private fun questionBank(ch:Int):List<Question>{
     when(ch){
         1,14 -> {
             val nums=if(ch==1) listOf(124,305,472,680,913,256,801,390,745,999) else listOf(1248,1739,2080,2654,3000,1876,1658,2406,2095,1999)
-            nums.forEach { n -> val hundreds=(n/100)%10; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n+"?",(hundreds*100).toString(),"Το ψηφίο των εκατοντάδων είναι "+hundreds+" και η αξία του είναι "+(hundreds*100)+".") }
+            nums.forEach { n -> val hundreds=(n/100)%10; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n.toString()+"?",(hundreds*100).toString(),"Το ψηφίο των εκατοντάδων είναι "+hundreds.toString()+" και η αξία του είναι "+(hundreds*100).toString()+".") }
             q("Στον αριθμό 583, ποιο ψηφίο βρίσκεται στις δεκάδες;","8","Το 8 αντιστοιχεί σε 8 δεκάδες.","Πολλαπλής επιλογής",listOf("5","8","3","0"))
         }
-        2,15 -> repeat(12){i-> val a=135+i*17; val b=24+i*9; val sub=ch==8; q(if(sub)"Υπολόγισε: "+(a+b)+" − "+b+" = …" else "Υπολόγισε: "+a+" + "+b+" = …",if(sub)a.toString() else (a+b).toString(),if(sub)(a+b).toString()+" − "+b+" = "+a+"." else a.toString()+" + "+b+" = "+(a+b)+".","Πράξη")}
+        2,15 -> repeat(12){i-> val a=135+i*17; val b=24+i*9; val sub=ch==8; q(if(sub)"Υπολόγισε: "+(a+b).toString()+" − "+b.toString()+" = …" else "Υπολόγισε: "+a.toString()+" + "+b.toString()+" = …",if(sub)a.toString() else (a+b).toString(),if(sub)(a+b).toString()+" − "+b.toString()+" = "+a.toString()+"." else a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πράξη")}
         3,16 -> {
             val data=listOf(Triple("Πόσες πλευρές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει 3 πλευρές."),Triple("Πόσες γωνίες έχει ένα ορθογώνιο?","4","Το ορθογώνιο έχει 4 γωνίες."),Triple("Ποιο στερεό έχει 6 τετράγωνες έδρες?","Κύβος","Ο κύβος έχει 6 ίσες τετράγωνες έδρες."),Triple("Πώς λέγεται η γωνία των 90 μοιρών?","Ορθή γωνία","Η γωνία των 90 μοιρών είναι ορθή."),Triple("Ποιο όργανο σχεδιάζει κύκλους?","Διαβήτης","Χρησιμοποιούμε διαβήτη."))
             data.forEach{q(it.first,it.second,it.third)}
             q("Αντιστοίχισε: ποιο σχήμα έχει 3 πλευρές?","Τρίγωνο","Το τρίγωνο έχει τρεις πλευρές.","Αντιστοίχιση",listOf("Τρίγωνο","Τετράγωνο","Κύκλος"))
             repeat(7){i->q("Σωστό ή λάθος: "+listOf("Ο κύκλος έχει κορυφές.","Το τετράγωνο έχει 4 ίσες πλευρές.","Ο κύβος είναι στερεό σώμα.")[i%3],listOf("Λάθος","Σωστό","Σωστό")[i%3],"Έλεγξε τα χαρακτηριστικά του σχήματος.","Σωστό/Λάθος",listOf("Σωστό","Λάθος"))}
         }
-        4,5,17 -> repeat(12){i->val a=2+i%9;val b=2+(i*3)%9;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" φορές το "+b+" ισούται με "+(a*b)+".","Πολλαπλασιασμός")}
-        6,18 -> repeat(12){i->val d=2+i%8;val v=2+(i*2)%9;q("Υπολόγισε: "+(d*v)+" ÷ "+d+" = …",v.toString(),(d*v)+" ÷ "+d+" = "+v+".","Διαίρεση")}
+        4,5,17 -> repeat(12){i->val a=2+i%9;val b=2+(i*3)%9;q("Υπολόγισε: "+a.toString()+" × "+b.toString()+" = …",(a*b).toString(),a.toString()+" φορές το "+b.toString()+" ισούται με "+(a*b).toString()+".","Πολλαπλασιασμός")}
+        6,18 -> repeat(12){i->val d=2+i%8;val v=2+(i*2)%9;q("Υπολόγισε: "+(d*v).toString()+" ÷ "+d.toString()+" = …",v.toString(),(d*v).toString()+" ÷ "+d.toString()+" = "+v.toString()+".","Διαίρεση")}
         8 -> listOf(Triple("Πόσα εκατοστά είναι 1 μέτρο?","100","1 μέτρο = 100 εκατοστά."),Triple("Πόσα χιλιοστά είναι 1 εκατοστό?","10","1 εκατοστό = 10 χιλιοστά."),Triple("Πόσα εκατοστά είναι 2 μέτρα?","200","2 μέτρα = 200 εκατοστά.")).forEach{q(it.first,it.second,it.third)}
-        10 -> repeat(12){i->val a=425+i*31;val b=128+i*7;q("Υπολόγισε: "+a+" − "+b+" = …",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Αφαίρεση")}
+        10 -> repeat(12){i->val a=425+i*31;val b=128+i*7;q("Υπολόγισε: "+a.toString()+" − "+b.toString()+" = …",(a-b).toString(),a.toString()+" − "+b.toString()+" = "+(a-b).toString()+".","Αφαίρεση")}
         49 -> listOf(Triple("Πόσες ημέρες έχει μία εβδομάδα?","7","Η εβδομάδα έχει 7 ημέρες."),Triple("Πόσους μήνες έχει ένα έτος?","12","Το έτος έχει 12 μήνες."),Triple("Πόσα λεπτά έχει μία ώρα?","60","Μία ώρα έχει 60 λεπτά.")).forEach{q(it.first,it.second,it.third)}
         48 -> listOf(Triple("Συνέχισε: 2, 4, 6, 8, …","10","Προσθέτουμε κάθε φορά 2."),Triple("Συνέχισε: 5, 10, 15, 20, …","25","Προσθέτουμε κάθε φορά 5.")).forEach{q(it.first,it.second,it.third)}
 
         9 -> listOf(Triple("Πόσες έδρες έχει ένας κύβος?","6","Ο κύβος έχει έξι τετράγωνες έδρες."),Triple("Πόσες κορυφές έχει ένας κύβος?","8","Ο κύβος έχει οκτώ κορυφές."),Triple("Ποιο στερεό έχει κυκλικές βάσεις?","Κύλινδρος","Ο κύλινδρος έχει δύο κυκλικές βάσεις.")).forEach{q(it.first,it.second,it.third)}
-        11 -> repeat(12){i->val a=11+i%3;val b=2+i%8;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" × "+b+" = "+(a*b)+".","Πολλαπλασιασμός")}
-        12,19 -> repeat(12){i->val a=24+i*5;val b=13+i*3;q("Ένα κατάστημα είχε "+a+" τετράδια και πούλησε "+b+". Πόσα έμειναν?",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Πρόβλημα")}
-        7,13,20,21,39 -> repeat(12){i->val a=120+i*11;val b=25+i*4;q("Επανάληψη: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Επανάληψη")}
+        11 -> repeat(12){i->val a=11+i%3;val b=2+i%8;q("Υπολόγισε: "+a.toString()+" × "+b.toString()+" = …",(a*b).toString(),a.toString()+" × "+b.toString()+" = "+(a*b).toString()+".","Πολλαπλασιασμός")}
+        12,19 -> repeat(12){i->val a=24+i*5;val b=13+i*3;q("Ένα κατάστημα είχε "+a.toString()+" τετράδια και πούλησε "+b.toString()+". Πόσα έμειναν?",(a-b).toString(),a.toString()+" − "+b.toString()+" = "+(a-b).toString()+".","Πρόβλημα")}
+        7,13,20,21,39 -> repeat(12){i->val a=120+i*11;val b=25+i*4;q("Επανάληψη: "+a.toString()+" + "+b.toString()+" = …",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Επανάληψη")}
         22,23,24,25,26,57 -> {
             val fractions=listOf(Triple("Πόσα ίσα μέρη έχει το κλάσμα 1/4?","4","Ο παρονομαστής δείχνει σε πόσα ίσα μέρη χωρίζεται το όλο."),Triple("Ποιο κλάσμα δείχνει το ένα από τα δύο ίσα μέρη?","1/2","Το ένα από τα δύο ίσα μέρη γράφεται 1/2."),Triple("Ποιο είναι μεγαλύτερο: 1/2 ή 1/4?","1/2","Το μισό είναι μεγαλύτερο από το ένα τέταρτο."),Triple("Πόσα τέταρτα κάνουν ένα ολόκληρο?","4","Τέσσερα τέταρτα ισούνται με ένα ολόκληρο."),Triple("Είναι τα 1/2 και 2/4 ισοδύναμα?","Ναι","Τα 1/2 και 2/4 παριστάνουν την ίδια ποσότητα."))
             fractions.forEach{q(it.first,it.second,it.third)}
         }
-        27 -> repeat(12){i->val a=1240+i*113;val b=235+i*21;q("Υπολόγισε: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πράξη")}
-        28,29,30 -> repeat(12){i->val a=12+i;val b=3+i%7;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),"Πολλαπλασιάζουμε τις μονάδες και τις δεκάδες χωριστά.","Πολλαπλασιασμός")}
-        31,44,51,58 -> repeat(12){i->val a=34+i*7;val b=16+i*3;q("Σε μια τάξη υπάρχουν "+a+" παιδιά και έρχονται ακόμη "+b+". Πόσα παιδιά είναι τώρα?",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πρόβλημα")}
-        32,38,45,52,59 -> repeat(12){i->val a=25+i*4;val b=7+i%5;q("Επανάληψη: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Επανάληψη")}
+        27 -> repeat(12){i->val a=1240+i*113;val b=235+i*21;q("Υπολόγισε: "+a.toString()+" + "+b.toString()+" = …",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πράξη")}
+        28,29,30 -> repeat(12){i->val a=12+i;val b=3+i%7;q("Υπολόγισε: "+a.toString()+" × "+b.toString()+" = …",(a*b).toString(),"Πολλαπλασιάζουμε τις μονάδες και τις δεκάδες χωριστά.","Πολλαπλασιασμός")}
+        31,44,51,58 -> repeat(12){i->val a=34+i*7;val b=16+i*3;q("Σε μια τάξη υπάρχουν "+a.toString()+" παιδιά και έρχονται ακόμη "+b.toString()+". Πόσα παιδιά είναι τώρα?",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πρόβλημα")}
+        32,38,45,52,59 -> repeat(12){i->val a=25+i*4;val b=7+i%5;q("Επανάληψη: "+a.toString()+" + "+b.toString()+" = …",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Επανάληψη")}
         33 -> listOf(Triple("Πόσο είναι 7 × 10?","70","Όταν πολλαπλασιάζουμε με το 10, προσθέτουμε ένα μηδενικό."),Triple("Πόσο είναι 8 × 100?","800","8 × 100 = 800."),Triple("Πόσο είναι 600 ÷ 10?","60","600 ÷ 10 = 60.")).forEach{q(it.first,it.second,it.third)}
         34,35,36,37 -> listOf(Triple("Πώς γράφεται το ένα δέκατο ως δεκαδικός αριθμός?","0,1","Το ένα δέκατο γράφεται 0,1."),Triple("Ποιο είναι μεγαλύτερο: 0,5 ή 0,2?","0,5","Τα πέντε δέκατα είναι περισσότερα από τα δύο δέκατα."),Triple("Υπολόγισε: 1,2 + 0,3","1,5","1,2 + 0,3 = 1,5."),Triple("Υπολόγισε: 2,0 − 0,5","1,5","2,0 − 0,5 = 1,5.")).forEach{q(it.first,it.second,it.third)}
-        40,53 -> repeat(12){i->val n=1200+i*317;q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n+"?",(((n/100)%10)*100).toString(),"Το ψηφίο των εκατοντάδων βρίσκεται στην τρίτη θέση από δεξιά.")}
+        40,53 -> repeat(12){i->val n=1200+i*317;q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n.toString()+"?",(((n/100)%10)*100).toString(),"Το ψηφίο των εκατοντάδων βρίσκεται στην τρίτη θέση από δεξιά.")}
         41 -> listOf(Triple("Πόσα γραμμάρια είναι 1 κιλό?","1000","1 κιλό = 1.000 γραμμάρια."),Triple("Πόσα κιλά είναι 2.000 γραμμάρια?","2","2.000 γραμμάρια = 2 κιλά."),Triple("Ποια μονάδα είναι μεγαλύτερη: γραμμάριο ή κιλό?","Κιλό","Το κιλό είναι μεγαλύτερη μονάδα μάζας.")).forEach{q(it.first,it.second,it.third)}
         42,43,54 -> listOf(Triple("Πόσες πλευρές έχει ένα τετράγωνο?","4","Το τετράγωνο έχει τέσσερις ίσες πλευρές."),Triple("Ποιο σχήμα έχει άξονα συμμετρίας: τετράγωνο ή ακανόνιστο σχήμα?","Τετράγωνο","Το τετράγωνο έχει άξονες συμμετρίας."),Triple("Πόσες έδρες έχει ένας κύβος?","6","Ο κύβος έχει έξι έδρες.")).forEach{q(it.first,it.second,it.third)}
-        46 -> repeat(12){i->val a=13+i;val b=2+i%8;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" × "+b+" = "+(a*b)+".","Πολλαπλασιασμός")}
-        47,55,56 -> repeat(12){i->val d=3+i%7;val v=4+i%8;q("Υπολόγισε: "+(d*v)+" ÷ "+d+" = …",v.toString(),(d*v)+" ÷ "+d+" = "+v+".","Διαίρεση")}
+        46 -> repeat(12){i->val a=13+i;val b=2+i%8;q("Υπολόγισε: "+a.toString()+" × "+b.toString()+" = …",(a*b).toString(),a.toString()+" × "+b.toString()+" = "+(a*b).toString()+".","Πολλαπλασιασμός")}
+        47,55,56 -> repeat(12){i->val d=3+i%7;val v=4+i%8;q("Υπολόγισε: "+(d*v).toString()+" ÷ "+d.toString()+" = …",v.toString(),(d*v).toString()+" ÷ "+d.toString()+" = "+v.toString()+".","Διαίρεση")}
         50 -> listOf(Triple("Πόσα τετραγωνάκια έχει ένα ορθογώνιο με 3 σειρές και 4 στήλες?","12","3 × 4 = 12 τετραγωνάκια."),Triple("Πώς υπολογίζουμε το εμβαδόν ορθογωνίου?","Μήκος × πλάτος","Πολλαπλασιάζουμε το μήκος με το πλάτος.")).forEach{q(it.first,it.second,it.third)}
-        else -> repeat(12){i->val a=20+i*3;val b=4+i%6;q("Η Μαρία έχει "+a+" αυτοκόλλητα και παίρνει ακόμη "+b+". Πόσα έχει συνολικά?",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πρόβλημα")}
+        else -> repeat(12){i->val a=20+i*3;val b=4+i%6;q("Η Μαρία έχει "+a.toString()+" αυτοκόλλητα και παίρνει ακόμη "+b.toString()+". Πόσα έχει συνολικά?",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".","Πρόβλημα")}
     }
     val uniqueInitial=list.distinctBy{it.prompt}
     list.clear()
@@ -140,18 +140,18 @@ private fun questionBank(ch:Int):List<Question>{
     while(list.size<12){
         val n=list.size+1
         when(ch){
-            8 -> { val cm=25+n*10; q("Μετέτρεψε "+cm+" εκατοστά σε μέτρα και εκατοστά.",(cm/100).toString()+" μέτρο και "+(cm%100)+" εκατοστά","100 εκατοστά κάνουν 1 μέτρο.") }
+            8 -> { val cm=25+n*10; q("Μετέτρεψε "+cm.toString()+" εκατοστά σε μέτρα και εκατοστά.",(cm/100).toString()+" μέτρο και "+(cm%100).toString()+" εκατοστά","100 εκατοστά κάνουν 1 μέτρο.") }
             3,9,16,42,43,54 -> { val items=listOf(Triple("Πόσες πλευρές έχει ένα πεντάγωνο?","5","Το πεντάγωνο έχει πέντε πλευρές."),Triple("Πόσες κορυφές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει τρεις κορυφές."),Triple("Ποιο στερεό έχει μία καμπύλη επιφάνεια και δύο κυκλικές βάσεις?","Κύλινδρος","Ο κύλινδρος έχει δύο κυκλικές βάσεις.")); val item=items[n%items.size]; q(item.first,item.second,item.third) }
-            10 -> { val a=560+n*17; val b=120+n*5; q("Υπολόγισε: "+a+" − "+b+" = …",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Αφαίρεση") }
-            12,19,31,44,51,58 -> { val a=35+n*4; val b=12+n*2; q("Ένα παιδί έχει "+a+" κάρτες και χαρίζει "+b+". Πόσες του μένουν?",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Πρόβλημα") }
-            22,23,24,25,26,57 -> { val den=2+n%4; q("Σε πόσα ίσα μέρη χωρίζεται το όλο στο κλάσμα 1/"+den+"? ",den.toString(),"Ο παρονομαστής δείχνει τα ίσα μέρη.") }
-            34,35,36,37 -> { val a=n/10.0; val b=0.1; val result=String.format(java.util.Locale.US,"%.1f",a+b).replace('.',','); q("Υπολόγισε: "+String.format(java.util.Locale.US,"%.1f",a).replace('.',',')+" + 0,1 = …",result,"Προσθέτουμε τα δέκατα.") }
-            41 -> { val grams=500+n*100; q("Πόσα γραμμάρια είναι "+(grams/1000.0)+" κιλά?",grams.toString(),"1 κιλό = 1.000 γραμμάρια.") }
-            48 -> { val start=n*2; q("Συνέχισε το μοτίβο: "+start+", "+(start+2)+", "+(start+4)+", …",(start+6).toString(),"Προσθέτουμε κάθε φορά 2.") }
-            49 -> { val hours=n%12+1; q("Πόσα λεπτά είναι "+hours+" ώρες?",(hours*60).toString(),hours+" × 60 = "+(hours*60)+" λεπτά.") }
-            50 -> { val length=n+2; val width=n+1; q("Υπολόγισε την επιφάνεια ορθογωνίου με μήκος "+length+" και πλάτος "+width+" μονάδες.",(length*width).toString(),length+" × "+width+" = "+(length*width)+".") }
-            1,14,40,53 -> { val value=100+n*100; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+(value+35)+"?",value.toString(),"Το ψηφίο των εκατοντάδων έχει αξία "+value+".") }
-            else -> { val a=20+n*3; val b=4+n%6; q("Υπολόγισε: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".") }
+            10 -> { val a=560+n*17; val b=120+n*5; q("Υπολόγισε: "+a.toString()+" − "+b.toString()+" = …",(a-b).toString(),a.toString()+" − "+b.toString()+" = "+(a-b).toString()+".","Αφαίρεση") }
+            12,19,31,44,51,58 -> { val a=35+n*4; val b=12+n*2; q("Ένα παιδί έχει "+a.toString()+" κάρτες και χαρίζει "+b.toString()+". Πόσες του μένουν?",(a-b).toString(),a.toString()+" − "+b.toString()+" = "+(a-b).toString()+".","Πρόβλημα") }
+            22,23,24,25,26,57 -> { val den=2+n%4; q("Σε πόσα ίσα μέρη χωρίζεται το όλο στο κλάσμα 1/"+den.toString()+"? ",den.toString(),"Ο παρονομαστής δείχνει τα ίσα μέρη.") }
+            34,35,36,37 -> { val a=n/10.0; val b=0.1; val result=String.format(java.util.Locale.US,"%.1f",a+b).replace('.',','); q("Υπολόγισε: "+String.format(java.util.Locale.US,"%.1f",a).replace('.',',').toString()+" + 0,1 = …",result,"Προσθέτουμε τα δέκατα.") }
+            41 -> { val grams=500+n*100; q("Πόσα γραμμάρια είναι "+(grams/1000.0).toString()+" κιλά?",grams.toString(),"1 κιλό = 1.000 γραμμάρια.") }
+            48 -> { val start=n*2; q("Συνέχισε το μοτίβο: "+start.toString()+", "+(start+2).toString()+", "+(start+4).toString()+", …",(start+6).toString(),"Προσθέτουμε κάθε φορά 2.") }
+            49 -> { val hours=n%12+1; q("Πόσα λεπτά είναι "+hours.toString()+" ώρες?",(hours*60).toString(),hours.toString()+" × 60 = "+(hours*60).toString()+" λεπτά.") }
+            50 -> { val length=n+2; val width=n+1; q("Υπολόγισε την επιφάνεια ορθογωνίου με μήκος "+length.toString()+" και πλάτος "+width.toString()+" μονάδες.",(length*width).toString(),length.toString()+" × "+width.toString()+" = "+(length*width).toString()+".") }
+            1,14,40,53 -> { val value=100+n*100; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+(value+35).toString()+"?",value.toString(),"Το ψηφίο των εκατοντάδων έχει αξία "+value.toString()+".") }
+            else -> { val a=20+n*3; val b=4+n%6; q("Υπολόγισε: "+a.toString()+" + "+b.toString()+" = …",(a+b).toString(),a.toString()+" + "+b.toString()+" = "+(a+b).toString()+".") }
         }
     }
     return list.distinctBy{it.prompt}.take(12)
@@ -189,8 +189,8 @@ private fun AppScreen(context:Context){
                     val wrong=test.indices.filter{!responses[it].orEmpty().trim().equals(test[it].answer,true)}
                     LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                         item{Text("Αποτελέσματα: "+student,style=MaterialTheme.typography.headlineSmall)}
-                        item{Text("Βαθμολογία: "+score+" / 100",style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.primary)}
-                        item{Text("Σωστές: "+(test.size-wrong.size)+"   Λανθασμένες: "+wrong.size)}
+                        item{Text("Βαθμολογία: "+score.toString()+" / 100",style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.primary)}
+                        item{Text("Σωστές: "+(test.size-wrong.size).toString()+"   Λανθασμένες: "+wrong.size)}
                         item{Text("Κεφάλαια για εξάσκηση: "+(wrong.map{chapters[test[it].chapter-1]}.distinct().joinToString(", ").ifBlank{"Κανένα"}))}
                         items(test.indices.toList()){i->val item=test[i];Card{Column(Modifier.padding(12.dp)){Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.Bold);Text("Η απάντησή σου: "+responses[i].orEmpty());Text("Σωστή απάντηση: "+item.answer,color=MaterialTheme.colorScheme.primary);Text("Λύση: "+item.explanation)}}}
                         item{Button(onClick={printA4(context,student,test,false)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση τεστ Α4")};Button(onClick={printA4(context,student,test,true)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση απαντήσεων και λύσεων")};OutlinedButton(onClick={started=false;finished=false;test=emptyList();responses=emptyMap()},modifier=Modifier.fillMaxWidth()){Text("Νέο τεστ")}}
@@ -255,7 +255,7 @@ private class NativePdfAdapter(private val student:String,private val questions:
                     y+=8f
                 }
                 val footer=Paint(normal).apply{textSize=9f}
-                canvas.drawText("Σελίδα "+(pageIndex+1)+" από "+pageCount,480f,815f,footer)
+                canvas.drawText("Σελίδα "+(pageIndex+1).toString()+" από "+pageCount,480f,815f,footer)
                 pdf.finishPage(page)
             }
             pdf.writeTo(java.io.FileOutputStream(destination.fileDescriptor))
