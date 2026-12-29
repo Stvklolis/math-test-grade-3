@@ -236,9 +236,47 @@ private fun printA4Combined(context:Context,student:String,questions:List<Questi
     manager.print("Τεστ και απαντήσεις - "+student,NativePdfAdapter(student,questions,false,true),PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins(36,36,36,36)).build())
 }
 private class NativePdfAdapter(private val student:String,private val questions:List<Question>,private val solutions:Boolean,private val combined:Boolean=false):PrintDocumentAdapter(){
-    private val questionsPerPage = 3
-    private val basePageCount = ((questions.size + questionsPerPage - 1) / questionsPerPage).coerceAtLeast(1)
-    private val pageCount = if(combined) basePageCount*2 else basePageCount
+    private val normal=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f;color=android.graphics.Color.BLACK}
+    private val heading=Paint(normal).apply{typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);textSize=15f}
+    private val maxContentY=785f
+    private val contentStartY=120f
+
+    private fun lineCount(text:String):Int = maxOf(1,(text.length+77)/78)
+
+    private fun questionHeight(index:Int,showSolutions:Boolean):Float{
+        val q=questions[index]
+        val promptHeight=lineCount((index+1).toString()+". "+q.prompt)*20f
+        val answerHeight=if(showSolutions) lineCount("Απάντηση: "+q.answer)*20f else 34f
+        val explanationHeight=if(showSolutions) lineCount("Λύση: "+q.explanation)*20f else 0f
+        return promptHeight+answerHeight+explanationHeight+8f
+    }
+
+    private fun buildPageRanges(showSolutions:Boolean):List<Pair<Int,Int>>{
+        if(questions.isEmpty()) return listOf(0 to 0)
+        val result=mutableListOf<Pair<Int,Int>>()
+        var start=0
+        var used=contentStartY
+        for(index in questions.indices){
+            val height=questionHeight(index,showSolutions)
+            if(index>start && used+height>maxContentY){
+                result+=start to index
+                start=index
+                used=contentStartY
+            }
+            used+=height
+        }
+        result+=start to questions.size
+        return result
+    }
+
+    private val testPages=buildPageRanges(false)
+    private val solutionPages=buildPageRanges(true)
+    private val pageEntries:List<Pair<Boolean,Pair<Int,Int>>> = when{
+        combined -> testPages.map{false to it}+solutionPages.map{true to it}
+        solutions -> solutionPages.map{true to it}
+        else -> testPages.map{false to it}
+    }
+    private val pageCount=pageEntries.size
 
     override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes?,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:Bundle?){
         callback.onLayoutFinished(PrintDocumentInfo.Builder("MathTest.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(pageCount).build(),true)
@@ -246,35 +284,39 @@ private class NativePdfAdapter(private val student:String,private val questions:
 
     override fun onWrite(pages:Array<out PageRange>,destination:ParcelFileDescriptor,cancellationSignal:CancellationSignal,callback:WriteResultCallback){
         val pdf=PdfDocument()
-        try {
-            val normal=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f;color=android.graphics.Color.BLACK}
-            val heading=Paint(normal).apply{typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);textSize=15f}
-            val selectedPages = pages.flatMap { range -> (range.start..range.end).toList() }.filter { it in 0 until pageCount }
+        try{
+            val selectedPages=pages.flatMap{range->(range.start..range.end).toList()}.filter{it in pageEntries.indices}
             for(pageIndex in selectedPages){
                 if(cancellationSignal.isCanceled){callback.onWriteCancelled();return}
+                val (showSolutions,range)=pageEntries[pageIndex]
                 val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,pageIndex+1).create())
                 val canvas=page.canvas
                 var y=48f
                 fun draw(text:String,bold:Boolean=false){
                     val paint=if(bold)heading else normal
                     var remaining=text
-                    val max=78
-                    while(remaining.length>max){canvas.drawText(remaining.take(max),42f,y,paint);remaining=remaining.drop(max);y+=17f}
-                    canvas.drawText(remaining,42f,y,paint);y+=20f
+                    while(remaining.length>78){
+                        canvas.drawText(remaining.take(78),42f,y,paint)
+                        remaining=remaining.drop(78)
+                        y+=17f
+                    }
+                    canvas.drawText(remaining,42f,y,paint)
+                    y+=20f
                 }
-                val contentPageIndex=if(combined) pageIndex%basePageCount else pageIndex
-                val showSolutions=solutions || (combined && pageIndex>=basePageCount)
                 draw(if(showSolutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true)
                 draw("Όνομα παιδιού: "+student)
                 draw("Ημερομηνία: ____ / ____ / ______")
                 y+=12f
-                val from=contentPageIndex*questionsPerPage
-                val to=minOf(from+questionsPerPage,questions.size)
-                for(i in from until to){
+                for(i in range.first until range.second){
                     val q=questions[i]
                     draw((i+1).toString()+". "+q.prompt,true)
-                    if(showSolutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}
-                    else {draw("Απάντηση: __________________________________________________");y+=14f}
+                    if(showSolutions){
+                        draw("Απάντηση: "+q.answer)
+                        draw("Λύση: "+q.explanation)
+                    }else{
+                        draw("Απάντηση: __________________________________________________")
+                        y+=14f
+                    }
                     y+=8f
                 }
                 val footer=Paint(normal).apply{textSize=9f}
@@ -283,9 +325,9 @@ private class NativePdfAdapter(private val student:String,private val questions:
             }
             pdf.writeTo(java.io.FileOutputStream(destination.fileDescriptor))
             callback.onWriteFinished(selectedPages.map{PageRange(it,it)}.toTypedArray())
-        } catch(e:Exception) {
+        }catch(e:Exception){
             callback.onWriteFailed(e.message)
-        } finally {
+        }finally{
             pdf.close()
         }
     }
