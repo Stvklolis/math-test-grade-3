@@ -102,6 +102,7 @@ private fun questionBank(ch:Int):List<Question>{
         3,16 -> {
             val data=listOf(Triple("Πόσες πλευρές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει 3 πλευρές."),Triple("Πόσες γωνίες έχει ένα ορθογώνιο?","4","Το ορθογώνιο έχει 4 γωνίες."),Triple("Ποιο στερεό έχει 6 τετράγωνες έδρες?","Κύβος","Ο κύβος έχει 6 ίσες τετράγωνες έδρες."),Triple("Πώς λέγεται η γωνία των 90 μοιρών?","Ορθή γωνία","Η γωνία των 90 μοιρών είναι ορθή."),Triple("Ποιο όργανο σχεδιάζει κύκλους?","Διαβήτης","Χρησιμοποιούμε διαβήτη."))
             data.forEach{q(it.first,it.second,it.third)}
+            q("Αντιστοίχισε: ποιο σχήμα έχει 3 πλευρές?","Τρίγωνο","Το τρίγωνο έχει τρεις πλευρές.","Αντιστοίχιση",listOf("Τρίγωνο","Τετράγωνο","Κύκλος"))
             repeat(7){i->q("Σωστό ή λάθος: "+listOf("Ο κύκλος έχει κορυφές.","Το τετράγωνο έχει 4 ίσες πλευρές.","Ο κύβος είναι στερεό σώμα.")[i%3],listOf("Λάθος","Σωστό","Σωστό")[i%3],"Έλεγξε τα χαρακτηριστικά του σχήματος.","Σωστό/Λάθος",listOf("Σωστό","Λάθος"))}
         }
         4,5,17 -> repeat(12){i->val a=2+i%9;val b=2+(i*3)%9;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" φορές το "+b+" ισούται με "+(a*b)+".","Πολλαπλασιασμός")}
@@ -114,7 +115,7 @@ private fun questionBank(ch:Int):List<Question>{
         9 -> listOf(Triple("Πόσες έδρες έχει ένας κύβος?","6","Ο κύβος έχει έξι τετράγωνες έδρες."),Triple("Πόσες κορυφές έχει ένας κύβος?","8","Ο κύβος έχει οκτώ κορυφές."),Triple("Ποιο στερεό έχει κυκλικές βάσεις?","Κύλινδρος","Ο κύλινδρος έχει δύο κυκλικές βάσεις.")).forEach{q(it.first,it.second,it.third)}
         11 -> repeat(12){i->val a=11+i%3;val b=2+i%8;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" × "+b+" = "+(a*b)+".","Πολλαπλασιασμός")}
         12,19 -> repeat(12){i->val a=24+i*5;val b=13+i*3;q("Ένα κατάστημα είχε "+a+" τετράδια και πούλησε "+b+". Πόσα έμειναν?",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Πρόβλημα")}
-        13,20,21,39 -> repeat(12){i->val a=120+i*11;val b=25+i*4;q("Επανάληψη: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Επανάληψη")}
+        7,13,20,21,39 -> repeat(12){i->val a=120+i*11;val b=25+i*4;q("Επανάληψη: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Επανάληψη")}
         22,23,24,25,26,57 -> {
             val fractions=listOf(Triple("Πόσα ίσα μέρη έχει το κλάσμα 1/4?","4","Ο παρονομαστής δείχνει σε πόσα ίσα μέρη χωρίζεται το όλο."),Triple("Ποιο κλάσμα δείχνει το ένα από τα δύο ίσα μέρη?","1/2","Το ένα από τα δύο ίσα μέρη γράφεται 1/2."),Triple("Ποιο είναι μεγαλύτερο: 1/2 ή 1/4?","1/2","Το μισό είναι μεγαλύτερο από το ένα τέταρτο."),Triple("Πόσα τέταρτα κάνουν ένα ολόκληρο?","4","Τέσσερα τέταρτα ισούνται με ένα ολόκληρο."),Triple("Είναι τα 1/2 και 2/4 ισοδύναμα?","Ναι","Τα 1/2 και 2/4 παριστάνουν την ίδια ποσότητα."))
             fractions.forEach{q(it.first,it.second,it.third)}
@@ -125,7 +126,7 @@ private fun questionBank(ch:Int):List<Question>{
         32,38,45,52,59 -> repeat(12){i->val a=25+i*4;val b=7+i%5;q("Επανάληψη: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Επανάληψη")}
         33 -> listOf(Triple("Πόσο είναι 7 × 10?","70","Όταν πολλαπλασιάζουμε με το 10, προσθέτουμε ένα μηδενικό."),Triple("Πόσο είναι 8 × 100?","800","8 × 100 = 800."),Triple("Πόσο είναι 600 ÷ 10?","60","600 ÷ 10 = 60.")).forEach{q(it.first,it.second,it.third)}
         34,35,36,37 -> listOf(Triple("Πώς γράφεται το ένα δέκατο ως δεκαδικός αριθμός?","0,1","Το ένα δέκατο γράφεται 0,1."),Triple("Ποιο είναι μεγαλύτερο: 0,5 ή 0,2?","0,5","Τα πέντε δέκατα είναι περισσότερα από τα δύο δέκατα."),Triple("Υπολόγισε: 1,2 + 0,3","1,5","1,2 + 0,3 = 1,5."),Triple("Υπολόγισε: 2,0 − 0,5","1,5","2,0 − 0,5 = 1,5.")).forEach{q(it.first,it.second,it.third)}
-        40,53 -> repeat(12){i->val n=1200+i*317;q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n+"?",((n/100)%10).toString(),"Το ψηφίο των εκατοντάδων βρίσκεται στην τρίτη θέση από δεξιά.")}
+        40,53 -> repeat(12){i->val n=1200+i*317;q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+n+"?",(((n/100)%10)*100).toString(),"Το ψηφίο των εκατοντάδων βρίσκεται στην τρίτη θέση από δεξιά.")}
         41 -> listOf(Triple("Πόσα γραμμάρια είναι 1 κιλό?","1000","1 κιλό = 1.000 γραμμάρια."),Triple("Πόσα κιλά είναι 2.000 γραμμάρια?","2","2.000 γραμμάρια = 2 κιλά."),Triple("Ποια μονάδα είναι μεγαλύτερη: γραμμάριο ή κιλό?","Κιλό","Το κιλό είναι μεγαλύτερη μονάδα μάζας.")).forEach{q(it.first,it.second,it.third)}
         42,43,54 -> listOf(Triple("Πόσες πλευρές έχει ένα τετράγωνο?","4","Το τετράγωνο έχει τέσσερις ίσες πλευρές."),Triple("Ποιο σχήμα έχει άξονα συμμετρίας: τετράγωνο ή ακανόνιστο σχήμα?","Τετράγωνο","Το τετράγωνο έχει άξονες συμμετρίας."),Triple("Πόσες έδρες έχει ένας κύβος?","6","Ο κύβος έχει έξι έδρες.")).forEach{q(it.first,it.second,it.third)}
         46 -> repeat(12){i->val a=13+i;val b=2+i%8;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" × "+b+" = "+(a*b)+".","Πολλαπλασιασμός")}
@@ -133,7 +134,23 @@ private fun questionBank(ch:Int):List<Question>{
         50 -> listOf(Triple("Πόσα τετραγωνάκια έχει ένα ορθογώνιο με 3 σειρές και 4 στήλες?","12","3 × 4 = 12 τετραγωνάκια."),Triple("Πώς υπολογίζουμε το εμβαδόν ορθογωνίου?","Μήκος × πλάτος","Πολλαπλασιάζουμε το μήκος με το πλάτος.")).forEach{q(it.first,it.second,it.third)}
         else -> repeat(12){i->val a=20+i*3;val b=4+i%6;q("Η Μαρία έχει "+a+" αυτοκόλλητα και παίρνει ακόμη "+b+". Πόσα έχει συνολικά?",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πρόβλημα")}
     }
-    while(list.size<12){val n=list.size+1;q("Συμπλήρωσε: "+n+" × 2 = …",(n*2).toString(),n+" × 2 = "+(n*2)+".","Συμπλήρωση")}
+    while(list.size<12){
+        val n=list.size+1
+        when(ch){
+            8 -> { val cm=25+n*10; q("Μετέτρεψε "+cm+" εκατοστά σε μέτρα και εκατοστά.",(cm/100).toString()+" μέτρο και "+(cm%100)+" εκατοστά","100 εκατοστά κάνουν 1 μέτρο.") }
+            3,9,16,42,43,54 -> { val items=listOf(Triple("Πόσες πλευρές έχει ένα πεντάγωνο?","5","Το πεντάγωνο έχει πέντε πλευρές."),Triple("Πόσες κορυφές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει τρεις κορυφές."),Triple("Ποιο στερεό έχει μία καμπύλη επιφάνεια και δύο κυκλικές βάσεις?","Κύλινδρος","Ο κύλινδρος έχει δύο κυκλικές βάσεις.")); val item=items[n%items.size]; q(item.first,item.second,item.third) }
+            10 -> { val a=560+n*17; val b=120+n*5; q("Υπολόγισε: "+a+" − "+b+" = …",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Αφαίρεση") }
+            12,19,31,44,51,58 -> { val a=35+n*4; val b=12+n*2; q("Ένα παιδί έχει "+a+" κάρτες και χαρίζει "+b+". Πόσες του μένουν?",(a-b).toString(),a+" − "+b+" = "+(a-b)+".","Πρόβλημα") }
+            22,23,24,25,26,57 -> { val den=2+n%4; q("Σε πόσα ίσα μέρη χωρίζεται το όλο στο κλάσμα 1/"+den+"? ",den.toString(),"Ο παρονομαστής δείχνει τα ίσα μέρη.") }
+            34,35,36,37 -> { val a=n/10.0; val b=0.1; val result=String.format(java.util.Locale.US,"%.1f",a+b).replace('.',','); q("Υπολόγισε: "+String.format(java.util.Locale.US,"%.1f",a).replace('.',',')+" + 0,1 = …",result,"Προσθέτουμε τα δέκατα.") }
+            41 -> { val grams=500+n*100; q("Πόσα γραμμάρια είναι "+(grams/1000.0)+" κιλά?",grams.toString(),"1 κιλό = 1.000 γραμμάρια.") }
+            48 -> { val start=n*2; q("Συνέχισε το μοτίβο: "+start+", "+(start+2)+", "+(start+4)+", …",(start+6).toString(),"Προσθέτουμε κάθε φορά 2.") }
+            49 -> { val hours=n%12+1; q("Πόσα λεπτά είναι "+hours+" ώρες?",(hours*60).toString(),hours+" × 60 = "+(hours*60)+" λεπτά.") }
+            50 -> { val length=n+2; val width=n+1; q("Υπολόγισε την επιφάνεια ορθογωνίου με μήκος "+length+" και πλάτος "+width+" μονάδες.",(length*width).toString(),length+" × "+width+" = "+(length*width)+".") }
+            1,14,40,53 -> { val value=100+n*100; q("Ποια είναι η αξία του ψηφίου των εκατοντάδων στον αριθμό "+(value+35)+"?",value.toString(),"Το ψηφίο των εκατοντάδων έχει αξία "+value+".") }
+            else -> { val a=20+n*3; val b=4+n%6; q("Υπολόγισε: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".") }
+        }
+    }
     return list.distinctBy{it.prompt}.take(12)
 }
 
@@ -159,7 +176,7 @@ private fun AppScreen(context:Context){
                 started && !finished -> LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                     item{Text("Μαθητής/τρια: "+student,style=MaterialTheme.typography.titleLarge)}
                     items(test.indices.toList()){i->val item=test[i];Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.SemiBold)
+                        Text(item.type,fontSize=11.sp,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold);Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.SemiBold)
                         if(item.options.isNotEmpty()) item.options.forEach{option->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=responses[i]==option,onClick={responses=responses+(i to option)});Text(option)}}
                         else OutlinedTextField(value=responses[i]?: "",onValueChange={responses=responses+(i to it)},label={Text("Η απάντησή σου")},modifier=Modifier.fillMaxWidth())
                     }}}
