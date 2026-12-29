@@ -169,6 +169,7 @@ private fun AppScreen(context:Context){
     var test by remember{mutableStateOf(listOf<Question>())}
     var responses by remember{mutableStateOf(mapOf<Int,String>())}
     var started by remember{mutableStateOf(false)}
+    var previewing by remember{mutableStateOf(false)}
     var finished by remember{mutableStateOf(false)}
     val maximum=selected.sumOf{questionBank(it).size}
     val count=countText.toIntOrNull()?:0
@@ -176,6 +177,21 @@ private fun AppScreen(context:Context){
     MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF245B8F),secondary=Color(0xFF4F8A78))){
         Scaffold(topBar={Surface(color=MaterialTheme.colorScheme.primary){Text("ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",Modifier.fillMaxWidth().padding(18.dp),color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp)}}){padding->
             when{
+                previewing && !started -> {
+                    LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                        item{Text("Προεπισκόπηση τεστ: "+student,style=MaterialTheme.typography.titleLarge)}
+                        item{Text("Έλεγξε τις ερωτήσεις και εκτύπωσε το τεστ μαζί με τις απαντήσεις πριν ξεκινήσει το παιδί.",style=MaterialTheme.typography.bodyMedium)}
+                        items(test.indices.toList()){i->val item=test[i];Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                            Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.SemiBold)
+                            if(item.options.isNotEmpty()) item.options.forEach{Text("○ "+it)}
+                            else Text("Απάντηση: ______________________________")
+                        }}}
+                        item{Button(onClick={printA4Combined(context,student,test)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση τεστ + απαντήσεις Α4")}}
+                        item{OutlinedButton(onClick={printA4(context,student,test,false)},modifier=Modifier.fillMaxWidth()){Text("Εκτύπωση μόνο του τεστ")}}
+                        item{Button(onClick={previewing=false;started=true;finished=false},modifier=Modifier.fillMaxWidth()){Text("Έναρξη τεστ από το παιδί")}}
+                        item{TextButton(onClick={previewing=false;test=emptyList()},modifier=Modifier.fillMaxWidth()){Text("Επιστροφή στις επιλογές")}}
+                    }
+                }
                 started && !finished -> LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                     item{Text("Μαθητής/τρια: "+student,style=MaterialTheme.typography.titleLarge)}
                     items(test.indices.toList()){i->val item=test[i];Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -203,7 +219,7 @@ private fun AppScreen(context:Context){
                     OutlinedTextField(value=student,onValueChange={student=it},label={Text("Όνομα παιδιού (υποχρεωτικό)")},modifier=Modifier.fillMaxWidth(),singleLine=true)
                     OutlinedTextField(value=countText,onValueChange={countText=it.filter{c->c.isDigit()}},label={Text("Πλήθος ερωτήσεων")},modifier=Modifier.fillMaxWidth(),singleLine=true)
                     Text("Μέγιστο: "+maximum)
-                    Button(onClick={test=selected.flatMap{questionBank(it)}.shuffled().take(count);responses=emptyMap();started=true;finished=false},enabled=student.isNotBlank()&&selected.isNotEmpty()&&count in 1..maximum,modifier=Modifier.fillMaxWidth()){Text("Δημιουργία τεστ")}
+                    Button(onClick={test=selected.flatMap{questionBank(it)}.shuffled().take(count);responses=emptyMap();started=false;finished=false;previewing=true},enabled=student.isNotBlank()&&selected.isNotEmpty()&&count in 1..maximum,modifier=Modifier.fillMaxWidth()){Text("Δημιουργία τεστ")}
                     Text("Λειτουργεί χωρίς σύνδεση στο Internet.",style=MaterialTheme.typography.bodySmall,color=Color.Gray)
                 }
             }
@@ -215,9 +231,14 @@ private fun printA4(context:Context,student:String,questions:List<Question>,solu
     val manager=context.getSystemService(Context.PRINT_SERVICE) as PrintManager
     manager.print(if(solutions)"Λύσεις - "+student else "Τεστ - "+student,NativePdfAdapter(student,questions,solutions),PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins(36,36,36,36)).build())
 }
-private class NativePdfAdapter(private val student:String,private val questions:List<Question>,private val solutions:Boolean):PrintDocumentAdapter(){
+private fun printA4Combined(context:Context,student:String,questions:List<Question>){
+    val manager=context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+    manager.print("Τεστ και απαντήσεις - "+student,NativePdfAdapter(student,questions,false,true),PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins(36,36,36,36)).build())
+}
+private class NativePdfAdapter(private val student:String,private val questions:List<Question>,private val solutions:Boolean,private val combined:Boolean=false):PrintDocumentAdapter(){
     private val questionsPerPage = 3
-    private val pageCount = ((questions.size + questionsPerPage - 1) / questionsPerPage).coerceAtLeast(1)
+    private val basePageCount = ((questions.size + questionsPerPage - 1) / questionsPerPage).coerceAtLeast(1)
+    private val pageCount = if(combined) basePageCount*2 else basePageCount
 
     override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes?,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:Bundle?){
         callback.onLayoutFinished(PrintDocumentInfo.Builder("MathTest.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(pageCount).build(),true)
@@ -241,16 +262,18 @@ private class NativePdfAdapter(private val student:String,private val questions:
                     while(remaining.length>max){canvas.drawText(remaining.take(max),42f,y,paint);remaining=remaining.drop(max);y+=17f}
                     canvas.drawText(remaining,42f,y,paint);y+=20f
                 }
-                draw(if(solutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true)
+                val contentPageIndex=if(combined) pageIndex%basePageCount else pageIndex
+                val showSolutions=solutions || (combined && pageIndex>=basePageCount)
+                draw(if(showSolutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true)
                 draw("Όνομα παιδιού: "+student)
                 draw("Ημερομηνία: ____ / ____ / ______")
                 y+=12f
-                val from=pageIndex*questionsPerPage
+                val from=contentPageIndex*questionsPerPage
                 val to=minOf(from+questionsPerPage,questions.size)
                 for(i in from until to){
                     val q=questions[i]
                     draw((i+1).toString()+". "+q.prompt,true)
-                    if(solutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}
+                    if(showSolutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}
                     else {draw("Απάντηση: __________________________________________________");y+=14f}
                     y+=8f
                 }
