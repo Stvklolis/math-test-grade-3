@@ -1,0 +1,136 @@
+package gr.math.testgrade3
+
+import android.os.Bundle
+import android.content.Context
+import android.print.*
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.random.Random
+
+data class Question(val chapter:Int,val prompt:String,val answer:String,val options:List<String>,val explanation:String,val type:String)
+
+private val chapters = listOf(
+"Αριθμοί μέχρι το 1.000","Προσθέσεις διψήφιων και τριψήφιων αριθμών","Γεωμετρικά σχήματα και στερεά σώματα",
+"Πολλαπλασιασμός – προπαίδεια Ι","Πολλαπλασιασμός – προπαίδεια ΙΙ","Πολλαπλασιασμός και διαίρεση",
+"Επαναληπτικό μάθημα","Αφαιρέσεις","Μετρήσεις μήκους","Χρόνος και ημερολόγιο","Μοτίβα και ακολουθίες",
+"Κλάσματα","Επαναληπτικές ασκήσεις","Αριθμοί μέχρι το 3.000","Προσθέσεις και αφαιρέσεις",
+"Χαράξεις – ορθές γωνίες","Πολλαπλασιασμοί","Διαιρέσεις","Προβλήματα","Επαναληπτικό μάθημα","Κριτήριο αξιολόγησης"
+)
+
+private fun questionBank(ch:Int):List<Question>{
+    val list=mutableListOf<Question>()
+    fun q(p:String,a:String,e:String,t:String="Άσκηση",o:List<String> = emptyList()){list.add(Question(ch,p,a,o,e,t))}
+    when(ch){
+        1,14 -> {
+            val nums=if(ch==1) listOf(124,305,472,680,913,256,801,390,745,999) else listOf(1248,1739,2080,2654,3000,1876,1658,2406,2095,1999)
+            nums.forEach { n -> q("Ανάλυσε τον αριθμό "+n+" σε χιλιάδες, εκατοντάδες, δεκάδες και μονάδες.",n.toString(),"Κάθε ψηφίο έχει αξία ανάλογα με τη θέση του.") }
+            q("Στον αριθμό 583, ποιο ψηφίο βρίσκεται στις δεκάδες;","8","Το 8 αντιστοιχεί σε 8 δεκάδες.","Πολλαπλής επιλογής",listOf("5","8","3","0"))
+        }
+        2,15,8 -> repeat(12){i-> val a=135+i*17; val b=24+i*9; val sub=ch==8; q(if(sub)"Υπολόγισε: "+(a+b)+" − "+b+" = …" else "Υπολόγισε: "+a+" + "+b+" = …",if(sub)a.toString() else (a+b).toString(),if(sub)(a+b).toString()+" − "+b+" = "+a+"." else a.toString()+" + "+b+" = "+(a+b)+".","Πράξη")}
+        3,16 -> {
+            val data=listOf(Triple("Πόσες πλευρές έχει ένα τρίγωνο?","3","Το τρίγωνο έχει 3 πλευρές."),Triple("Πόσες γωνίες έχει ένα ορθογώνιο?","4","Το ορθογώνιο έχει 4 γωνίες."),Triple("Ποιο στερεό έχει 6 τετράγωνες έδρες?","Κύβος","Ο κύβος έχει 6 ίσες τετράγωνες έδρες."),Triple("Πώς λέγεται η γωνία των 90 μοιρών?","Ορθή γωνία","Η γωνία των 90 μοιρών είναι ορθή."),Triple("Ποιο όργανο σχεδιάζει κύκλους?","Διαβήτης","Χρησιμοποιούμε διαβήτη."))
+            data.forEach{q(it.first,it.second,it.third)}
+            repeat(7){i->q("Σωστό ή λάθος: "+listOf("Ο κύκλος έχει κορυφές.","Το τετράγωνο έχει 4 ίσες πλευρές.","Ο κύβος είναι στερεό σώμα.")[i%3],listOf("Λάθος","Σωστό","Σωστό")[i%3],"Έλεγξε τα χαρακτηριστικά του σχήματος.","Σωστό/Λάθος",listOf("Σωστό","Λάθος"))}
+        }
+        4,5,17 -> repeat(12){i->val a=2+i%9;val b=2+(i*3)%9;q("Υπολόγισε: "+a+" × "+b+" = …",(a*b).toString(),a+" φορές το "+b+" ισούται με "+(a*b)+".","Πολλαπλασιασμός")}
+        6,18 -> repeat(12){i->val d=2+i%8;val v=2+(i*2)%9;q("Υπολόγισε: "+(d*v)+" ÷ "+d+" = …",v.toString(),(d*v)+" ÷ "+d+" = "+v+".","Διαίρεση")}
+        9 -> listOf(Triple("Πόσα εκατοστά είναι 1 μέτρο?","100","1 μέτρο = 100 εκατοστά."),Triple("Πόσα χιλιοστά είναι 1 εκατοστό?","10","1 εκατοστό = 10 χιλιοστά."),Triple("Ποιο είναι μεγαλύτερο: 2 μέτρα ή 150 εκατοστά?","2 μέτρα","2 μέτρα = 200 εκατοστά.")).forEach{q(it.first,it.second,it.third)}
+        10 -> listOf(Triple("Πόσες ημέρες έχει μία εβδομάδα?","7","Η εβδομάδα έχει 7 ημέρες."),Triple("Πόσους μήνες έχει ένα έτος?","12","Το έτος έχει 12 μήνες."),Triple("Πόσες ώρες έχει μία ημέρα?","24","Η ημέρα έχει 24 ώρες.")).forEach{q(it.first,it.second,it.third)}
+        11 -> listOf(Triple("Συνέχισε: 2, 4, 6, 8, …","10","Προσθέτουμε κάθε φορά 2."),Triple("Συνέχισε: 5, 10, 15, 20, …","25","Προσθέτουμε κάθε φορά 5.")).forEach{q(it.first,it.second,it.third)}
+        12 -> listOf(Triple("Πόσα ίσα μέρη έχει το κλάσμα 1/2?","2","Ο παρονομαστής δείχνει τα ίσα μέρη."),Triple("Ποιο είναι μεγαλύτερο: 1/2 ή 1/4?","1/2","Το μισό είναι μεγαλύτερο από το ένα τέταρτο.")).forEach{q(it.first,it.second,it.third)}
+        else -> repeat(12){i->val a=20+i*3;val b=4+i%6;q("Η Μαρία έχει "+a+" αυτοκόλλητα και παίρνει ακόμη "+b+". Πόσα έχει συνολικά?",(a+b).toString(),a+" + "+b+" = "+(a+b)+".","Πρόβλημα")}
+    }
+    while(list.size<12){val n=list.size+1;q("Συμπλήρωσε: "+n+" × 2 = …",(n*2).toString(),n+" × 2 = "+(n*2)+".","Συμπλήρωση")}
+    return list.distinctBy{it.prompt}.take(12)
+}
+
+class MainActivity:ComponentActivity(){
+    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{AppScreen(this)}}
+}
+
+@Composable
+private fun AppScreen(context:Context){
+    var selected by remember{mutableStateOf(setOf<Int>())}
+    var student by remember{mutableStateOf("")}
+    var countText by remember{mutableStateOf("10")}
+    var test by remember{mutableStateOf(listOf<Question>())}
+    var responses by remember{mutableStateOf(mapOf<Int,String>())}
+    var started by remember{mutableStateOf(false)}
+    var finished by remember{mutableStateOf(false)}
+    val maximum=selected.sumOf{questionBank(it).size}
+    val count=countText.toIntOrNull()?:0
+    val score=if(test.isEmpty())0 else test.indices.count{responses[it].orEmpty().trim().equals(test[it].answer,true)}*100/test.size
+    MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF245B8F),secondary=Color(0xFF4F8A78))){
+        Scaffold(topBar={Surface(color=MaterialTheme.colorScheme.primary){Text("ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",Modifier.fillMaxWidth().padding(18.dp),color=Color.White,fontWeight=FontWeight.Bold,fontSize=17.sp)}}){padding->
+            when{
+                started && !finished -> LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                    item{Text("Μαθητής/τρια: "+student,style=MaterialTheme.typography.titleLarge)}
+                    items(test.indices.toList()){i->val item=test[i];Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.SemiBold)
+                        if(item.options.isNotEmpty()) item.options.forEach{option->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=responses[i]==option,onClick={responses=responses+(i to option)});Text(option)}}
+                        else OutlinedTextField(value=responses[i]?: "",onValueChange={responses=responses+(i to it)},label={Text("Η απάντησή σου")},modifier=Modifier.fillMaxWidth())
+                    }}}
+                    item{Button(onClick={finished=true},Modifier.fillMaxWidth()){Text("Ολοκλήρωση τεστ")}}
+                }
+                finished -> {
+                    val wrong=test.indices.filter{!responses[it].orEmpty().trim().equals(test[it].answer,true)}
+                    LazyColumn(Modifier.fillMaxSize().padding(padding).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                        item{Text("Αποτελέσματα: "+student,style=MaterialTheme.typography.headlineSmall)}
+                        item{Text("Βαθμολογία: "+score+" / 100",style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.primary)}
+                        item{Text("Σωστές: "+(test.size-wrong.size)+"   Λανθασμένες: "+wrong.size)}
+                        item{Text("Κεφάλαια για εξάσκηση: "+(wrong.map{chapters[test[it].chapter-1]}.distinct().joinToString(", ").ifBlank{"Κανένα"}))}
+                        items(test.indices.toList()){i->val item=test[i];Card{Column(Modifier.padding(12.dp)){Text((i+1).toString()+". "+item.prompt,fontWeight=FontWeight.Bold);Text("Η απάντησή σου: "+responses[i].orEmpty());Text("Σωστή απάντηση: "+item.answer,color=MaterialTheme.colorScheme.primary);Text("Λύση: "+item.explanation)}}}
+                        item{Button(onClick={printA4(context,student,test,false)},Modifier.fillMaxWidth()){Text("Εκτύπωση τεστ Α4")};Button(onClick={printA4(context,student,test,true)},Modifier.fillMaxWidth()){Text("Εκτύπωση απαντήσεων και λύσεων")};OutlinedButton(onClick={started=false;finished=false;test=emptyList();responses=emptyMap()},Modifier.fillMaxWidth()){Text("Νέο τεστ")}}
+                    }
+                }
+                else -> Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+                    Text("Επίλεξε κεφάλαια",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                    Text("Διαθέσιμες ερωτήσεις: "+maximum,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+                    chapters.forEachIndexed{i,name->Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=(i+1) in selected,onCheckedChange={v->selected=if(v)selected+(i+1) else selected-(i+1)});Text((i+1).toString()+". "+name,Modifier.weight(1f));Text("12",color=Color.Gray)}}
+                    OutlinedTextField(value=student,onValueChange={student=it},label={Text("Όνομα παιδιού (υποχρεωτικό)")},modifier=Modifier.fillMaxWidth(),singleLine=true)
+                    OutlinedTextField(value=countText,onValueChange={countText=it.filter{c->c.isDigit()}},label={Text("Πλήθος ερωτήσεων")},modifier=Modifier.fillMaxWidth(),singleLine=true)
+                    Text("Μέγιστο: "+maximum)
+                    Button(onClick={test=selected.flatMap{questionBank(it)}.shuffled().take(count);responses=emptyMap();started=true;finished=false},enabled=student.isNotBlank()&&selected.isNotEmpty()&&count in 1..maximum,modifier=Modifier.fillMaxWidth()){Text("Δημιουργία τεστ")}
+                    Text("Λειτουργεί χωρίς σύνδεση στο Internet.",style=MaterialTheme.typography.bodySmall,color=Color.Gray)
+                }
+            }
+        }
+    }
+}
+
+private fun printA4(context:Context,student:String,questions:List<Question>,solutions:Boolean){
+    val manager=context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+    manager.print(if(solutions)"Λύσεις - "+student else "Τεστ - "+student,NativePdfAdapter(student,questions,solutions),PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins(36,36,36,36)).build())
+}
+private class NativePdfAdapter(private val student:String,private val questions:List<Question>,private val solutions:Boolean):PrintDocumentAdapter(){
+    override fun onLayout(oldAttributes:PrintAttributes?,newAttributes:PrintAttributes,cancellationSignal:CancellationSignal,callback:LayoutResultCallback,extras:Bundle?){callback.onLayoutFinished(PrintDocumentInfo.Builder("MathTest.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).setPageCount(1).build(),true)}
+    override fun onWrite(pages:Array<out PageRange>,destination:ParcelFileDescriptor,cancellationSignal:CancellationSignal,callback:WriteResultCallback){
+        val pdf=PdfDocument();val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,1).create());val canvas=page.canvas
+        val normal=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f;color=android.graphics.Color.BLACK}
+        val heading=Paint(normal).apply{typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);textSize=15f}
+        var y=48f
+        fun draw(text:String,bold:Boolean=false){val p=if(bold)heading else normal;val max=85;var s=text;while(s.length>max){canvas.drawText(s.take(max),42f,y,p);s=s.drop(max);y+=17f};canvas.drawText(s,42f,y,p);y+=21f}
+        draw(if(solutions)"ΦΥΛΛΟ ΑΠΑΝΤΗΣΕΩΝ ΚΑΙ ΛΥΣΕΩΝ" else "ΤΕΣΤ ΜΑΘΗΜΑΤΙΚΩΝ Γ΄ ΔΗΜΟΤΙΚΟΥ",true);draw("Όνομα παιδιού: "+student);draw("Ημερομηνία: ____ / ____ / ______");y+=8f
+        questions.forEachIndexed{i,q->if(y<770f){draw((i+1).toString()+". "+q.prompt,true);if(solutions){draw("Απάντηση: "+q.answer);draw("Λύση: "+q.explanation)}else{draw("Απάντηση: ______________________________________________");y+=10f}}}
+        pdf.finishPage(page)
+        try{pdf.writeTo(java.io.FileOutputStream(destination.fileDescriptor));callback.onWriteFinished(arrayOf(PageRange(0,0)))}catch(e:Exception){callback.onWriteFailed(e.message)}finally{pdf.close()}
+    }
+}
