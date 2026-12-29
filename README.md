@@ -8,7 +8,9 @@ Native Android application written in Kotlin and Jetpack Compose. The question b
 - Randomized questions from selected chapters.
 - Multiple-choice and free-answer questions.
 - Score out of 100, correct and incorrect answers, explanations and revision chapters.
-- A4 print layouts for the test and a separate answer/solution sheet.
+- Preview every generated test before the child starts.
+- Print the test together with a separate answer and solution section in one A4 print job, or print either part separately.
+- Custom mathematics launcher icon.
 
 ## Build
 Requires JDK 17 and Android SDK 35.
