@@ -154,7 +154,7 @@ private fun questionBank(ch:Int):List<Question>{
             else -> { val a=20+n*3; val b=4+n%6; q("Υπολόγισε: "+a+" + "+b+" = …",(a+b).toString(),a+" + "+b+" = "+(a+b)+".") }
         }
     }
-    return list.take(12)
+    return list.distinctBy{it.prompt}.take(12)
 }
 
 class MainActivity:ComponentActivity(){
